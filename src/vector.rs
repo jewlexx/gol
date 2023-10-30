@@ -1,5 +1,7 @@
 use std::ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Rem, RemAssign, Sub, SubAssign};
 
+use crate::world::cells::Cells;
+
 type Measurement = usize;
 
 // TODO: Figure out how to bound vec2 by resolution, for indices of a pixel matrix
@@ -10,7 +12,7 @@ pub enum Index {
     Cell(Vec2),
 }
 
-#[derive(Debug, Copy, Clone)]
+#[derive(Debug, Copy, Clone, PartialEq, Eq, Hash)]
 pub struct Vec2 {
     pub x: Measurement,
     pub y: Measurement,
@@ -31,7 +33,7 @@ impl Vec2 {
 
     /// This returns a dynamic array
     /// given that those at the edge of the screen will not have neighbours on that edge
-    pub fn neighbours(&self) -> Vec<Vec2> {
+    pub fn neighbours(&self) -> Vec<Self> {
         {
             #[rustfmt::skip]
             let offsets = [
@@ -46,6 +48,30 @@ impl Vec2 {
         .filter_map(|(x, y)| self.apply(x, y))
         .collect()
     }
+
+    pub fn count_neighbours(&self, cells: &Cells) -> NeighbourCounts {
+        let mut counts = NeighbourCounts {
+            alive: 0,
+            dead: Vec::with_capacity(9),
+        };
+
+        for neighbour in self.neighbours().iter() {
+            let neighbour_cell = cells[*neighbour];
+
+            if neighbour_cell.is_alive() {
+                counts.alive += 1;
+            } else {
+                counts.dead.push(*neighbour);
+            }
+        }
+
+        counts
+    }
+}
+
+pub struct NeighbourCounts {
+    pub alive: usize,
+    pub dead: Vec<Vec2>,
 }
 
 impl Div<Vec2> for Vec2 {

@@ -1,11 +1,15 @@
 // use rand::{thread_rng, Rng};
 
+use std::collections::{HashMap, HashSet};
+
 use crate::{vector::Vec2, WIDTH};
 
 pub mod cells;
 
 use cells::{Cell, Cells};
 use rayon::prelude::IntoParallelRefIterator;
+
+use self::cells::CellState;
 
 #[derive(Debug, Copy, Clone)]
 pub struct World {
@@ -33,26 +37,41 @@ impl World {
     }
 
     pub fn tick(&mut self) {
-        let living = self
-            .cells
-            .0
-            .iter()
-            .enumerate()
-            .flat_map(|(x, row)| {
-                row.iter().enumerate().filter_map(move |(y, cell)| {
-                    if cell.is_alive() {
-                        Some((*cell, Vec2::new(x, y)))
-                    } else {
-                        None
-                    }
-                })
+        let living = self.cells.list_living();
+
+        // TODO: Replace hash set with a faster hashing algorithm
+        // A hash set is used here to prevent iterating over every single dead cell
+        let mut dead_neighbours = HashSet::<Vec2>::new();
+
+        let mut updates = living
+            .into_iter()
+            .map(|(_, position)| {
+                let neighbour_counts = position.count_neighbours(&self.cells);
+
+                dead_neighbours.extend(neighbour_counts.dead);
+
+                let new_state = match neighbour_counts.alive {
+                    2 | 3 => CellState::Alive,
+                    _ => CellState::Dead,
+                };
+
+                (position, new_state)
             })
             .collect::<Vec<_>>();
 
-        std::hint::black_box(living);
+        updates.extend(dead_neighbours.into_iter().filter_map(|position| {
+            let neighbour_counts = position.count_neighbours(&self.cells);
 
-        // [0].par_iter()
-        // let alive = self.cells.par_iter().filter(|cell| cell)
+            if neighbour_counts.alive == 3 {
+                Some((position, CellState::Alive))
+            } else {
+                None
+            }
+        }));
+
+        for (position, new_state) in updates.into_iter() {
+            self.cells[position].set_state(new_state);
+        }
     }
 
     pub fn draw(&self, frame: &mut [u8]) {

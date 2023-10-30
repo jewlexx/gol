@@ -37,10 +37,14 @@ impl Cell {
 
     pub fn toggle(&mut self) {
         if self.is_alive() {
-            self.state = CellState::Dead;
+            self.set_state(CellState::Dead);
         } else {
-            self.state = CellState::Alive;
+            self.set_state(CellState::Alive);
         }
+    }
+
+    pub fn set_state(&mut self, state: CellState) {
+        self.state = state;
     }
 }
 
@@ -55,6 +59,22 @@ impl Cells {
     pub fn at_pixel(&self, pixel: Vec2) -> Cell {
         let adjusted = pixel / 4;
         self[adjusted]
+    }
+
+    pub fn list_living(&self) -> Vec<(Cell, Vec2)> {
+        self.0
+            .iter()
+            .enumerate()
+            .flat_map(|(x, row)| {
+                row.iter().enumerate().filter_map(move |(y, cell)| {
+                    if cell.is_alive() {
+                        Some((*cell, Vec2::new(x, y)))
+                    } else {
+                        None
+                    }
+                })
+            })
+            .collect::<Vec<_>>()
     }
 
     // TODO: Analyse the performance of this function
