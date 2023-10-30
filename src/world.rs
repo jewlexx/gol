@@ -27,6 +27,14 @@ impl World {
         self.cells[cell].toggle()
     }
 
+    pub fn cells(&self) -> &Cells {
+        &self.cells
+    }
+
+    pub fn cells_mut(&mut self) -> &mut Cells {
+        &mut self.cells
+    }
+
     // TODO: Implement some randomness, or a better way to set the alive ones
     pub fn some_alive(&mut self) {
         for x in 0..5 {

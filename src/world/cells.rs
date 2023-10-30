@@ -17,6 +17,16 @@ pub enum CellState {
     Dead,
 }
 
+impl CellState {
+    pub const fn alive(&self) -> bool {
+        matches!(self, CellState::Alive)
+    }
+
+    pub const fn dead(&self) -> bool {
+        matches!(self, CellState::Dead)
+    }
+}
+
 #[derive(Debug, Copy, Clone, Default)]
 pub struct Cell {
     state: CellState,
@@ -41,6 +51,10 @@ impl Cell {
         } else {
             self.set_state(CellState::Alive);
         }
+    }
+
+    pub fn state(&self) -> CellState {
+        self.state
     }
 
     pub fn set_state(&mut self, state: CellState) {

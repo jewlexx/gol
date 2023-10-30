@@ -1,66 +1,116 @@
 use std::time::Duration;
 
 use winit::{
-    event::{Event, WindowEvent},
+    event::{Event, VirtualKeyCode, WindowEvent},
     event_loop::ControlFlow,
 };
 
-use gol::*;
+use gol::{vector::Vec2, *};
 
 use window::Window;
+use winit_input_helper::WinitInputHelper;
 use world::World;
 
+#[derive(Debug, Copy, Clone, PartialEq, Eq)]
+enum MouseState {
+    TogglingOn,
+    TogglingOff,
+    Released,
+}
+
 fn main() {
-    let (window, mut pixels) = Window::new();
+    let (window_wrapper, mut pixels) = Window::new();
+    let window = window_wrapper.window;
+
+    let mut input = WinitInputHelper::new();
 
     let mut world = World::new();
     world.some_alive();
 
     let mut tick_timer = Timer::new(Duration::from_secs(5));
 
-    window.event_loop.run(move |event, target, control_flow| {
-        if let Event::RedrawRequested(_) = event {
-            world.draw(pixels.frame_mut());
-            if pixels.render().is_err() {
+    let mut mouse_state: MouseState = MouseState::Released;
+
+    window_wrapper
+        .event_loop
+        .run(move |event, target, control_flow| {
+            if let Event::RedrawRequested(_) = event {
+                world.draw(pixels.frame_mut());
+                if pixels.render().is_err() {
+                    *control_flow = ControlFlow::Exit;
+                    return;
+                }
+            }
+
+            if let Event::WindowEvent {
+                event: WindowEvent::CloseRequested,
+                ..
+            } = event
+            {
                 *control_flow = ControlFlow::Exit;
                 return;
             }
-        }
 
-        if let Event::WindowEvent {
-            event: WindowEvent::CloseRequested,
-            ..
-        } = event
-        {
-            *control_flow = ControlFlow::Exit;
-            return;
-        }
+            if tick_timer.tick() {
+                world.tick();
+                window.request_redraw();
+            }
 
-        if tick_timer.tick() {
-            world.tick();
-            window.window.request_redraw();
-        }
+            // Handle input events
+            if input.update(&event) {
+                // Close events
+                if input.key_pressed(VirtualKeyCode::Escape) || input.close_requested() {
+                    *control_flow = ControlFlow::Exit;
+                    return;
+                }
 
-        // Handle input events
-        // if input.update(&event) {
-        //     // Close events
-        //     if input.key_pressed(VirtualKeyCode::Escape) || input.close_requested() {
-        //         *control_flow = ControlFlow::Exit;
-        //         return;
-        //     }
+                // TODO: Figure out window resizing?
+                // TODO: Could ensure that the top-left offset always remains the same, and adjust/crop from there
+                // Resize the window
+                // if let Some(size) = input.window_resized() {
+                //     if let Err(err) = pixels.resize_surface(size.width, size.height) {
+                //         *control_flow = ControlFlow::Exit;
+                //         return;
+                //     }
+                // }
 
-        //     // Resize the window
-        //     if let Some(size) = input.window_resized() {
-        //         if let Err(err) = pixels.resize_surface(size.width, size.height) {
-        //             log_error("pixels.resize_surface", err);
-        //             *control_flow = ControlFlow::Exit;
-        //             return;
-        //         }
-        //     }
+                if input.mouse_held(0) {
+                    // TODO: When mouse moves quickly, calculate all the points in between and fill those in
+                    if let Some((x, y)) = input.mouse() {
+                        let pos = Vec2::new(x as usize, y as usize);
+                        let cell_index = pos / 4;
 
-        //     // Update internal state and request a redraw
-        //     world.update();
-        //     window.request_redraw();
-        // }
-    });
+                        world.toggle(cell_index);
+
+                        let state = world.cells()[cell_index].state();
+
+                        match mouse_state {
+                            MouseState::TogglingOn if state.alive() => world.toggle(cell_index),
+                            MouseState::TogglingOff if state.dead() => world.toggle(cell_index),
+                            MouseState::Released => {
+                                let new_state = {
+                                    world.toggle(cell_index);
+                                    world.cells()[cell_index].state()
+                                };
+
+                                match new_state {
+                                    world::cells::CellState::Alive => {
+                                        mouse_state = MouseState::TogglingOn
+                                    }
+                                    world::cells::CellState::Dead => {
+                                        mouse_state = MouseState::TogglingOff
+                                    }
+                                }
+                            }
+                            _ => {}
+                        }
+                    };
+                } else if mouse_state != MouseState::Released {
+                    mouse_state = MouseState::Released;
+                }
+
+                // Update internal state and request a redraw
+                window.request_redraw();
+            }
+        });
 }
