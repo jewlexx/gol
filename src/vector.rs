@@ -1,3 +1,5 @@
+use std::convert::Infallible;
+
 use crate::world::cells::Cells;
 
 type Measurement = usize;
@@ -10,22 +12,33 @@ pub enum Index {
     Cell(Vec2),
 }
 
-#[derive(Debug, Copy, Clone)]
-pub struct Line {
-    slope: LazyDiv<LazySub<usize>>,
-    a: Vec2,
-    b: Vec2,
-}
+// #[derive(Debug, Copy, Clone)]
+// pub struct Line {
+//     slope: LazyDiv<LazySub<usize>>,
+//     y_intercept: Vec2,
+//     a: Vec2,
+//     b: Vec2,
+// }
 
-impl Line {
-    pub fn new(a: Vec2, b: Vec2) -> Self {
-        let slope = LazyDiv(LazySub(b.y, a.y), LazySub(b.x, b.y));
+// impl Line {
+//     pub fn new(a: Vec2, b: Vec2) -> Self {
+//         let slope = LazyDiv(LazySub(b.y, a.y), LazySub(b.x, b.y));
 
-        Self { slope, a, b }
-    }
+//         let bottom_left = Vec2::new(a.x, b.y);
+//         let a_leg = a.y.abs_diff(b.y);
+//         let b_leg = a.x.abs_diff(b.x);
 
-    // pub fn check_point(&self, point: Vec2) -> bool {}
-}
+//         Self { slope, a, b }
+//     }
+
+//     pub fn check_point(&self, point: Vec2) -> bool {
+//         let slope = self.slope.calc::<f64>();
+
+//         // let y = slope * (point.x as f64) - ;
+
+//         todo!()
+//     }
+// }
 
 #[derive(Debug, Copy, Clone)]
 pub struct LazyDiv<T>(T, T);
@@ -66,6 +79,17 @@ impl<T> LazySub<T> {
         let right = O::try_from(self.1).unwrap();
 
         left - right
+    }
+}
+
+impl TryFrom<LazySub<usize>> for f64 {
+    type Error = Infallible;
+
+    fn try_from(value: LazySub<usize>) -> Result<Self, Self::Error> {
+        let left: f64 = value.0 as f64;
+        let right: f64 = value.1 as f64;
+
+        Ok(left - right)
     }
 }
 
@@ -388,22 +412,5 @@ mod vecimpl {
                 y: self.rem(rhs.y),
             }
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_line_calc() {
-        let point_a = Vec2::new(5, 5);
-        let point_b = Vec2::new(3, 2);
-
-        let line = Line::new(point_a, point_b);
-
-        let calc = (point_b.y as f64 - point_a.y as f64) / (point_b.x as f64 - point_a.x as f64);
-
-        assert_eq!(line.slope, calc + 1.);
     }
 }
