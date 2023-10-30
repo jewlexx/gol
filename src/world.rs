@@ -33,7 +33,6 @@ impl World {
     }
 
     pub fn tick(&mut self) {
-        println!("Ticking");
         let living = self
             .cells
             .0
@@ -54,15 +53,14 @@ impl World {
 
         // [0].par_iter()
         // let alive = self.cells.par_iter().filter(|cell| cell)
-        println!("Ticked");
     }
 
     pub fn draw(&self, frame: &mut [u8]) {
         for (i, pixel) in frame.chunks_exact_mut(4).enumerate() {
             let x = i % WIDTH as usize;
             let y = i / WIDTH as usize;
-            let cell_index = Vec2::new(x, y);
-            let cell = self.cells[cell_index];
+            let pixel_index = Vec2::new(x, y);
+            let cell = self.cells.at_pixel(pixel_index);
 
             let rgba = if cell.is_alive() {
                 [0xff, 0xff, 0xff, 0xff]

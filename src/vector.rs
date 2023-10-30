@@ -5,6 +5,12 @@ type Measurement = usize;
 // TODO: Figure out how to bound vec2 by resolution, for indices of a pixel matrix
 
 #[derive(Debug, Copy, Clone)]
+pub enum Index {
+    Pixel(Vec2),
+    Cell(Vec2),
+}
+
+#[derive(Debug, Copy, Clone)]
 pub struct Vec2 {
     pub x: Measurement,
     pub y: Measurement,

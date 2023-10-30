@@ -3,7 +3,10 @@ use std::ops::{Index, IndexMut};
 // use rand::{thread_rng, Rng};
 use rayon::prelude::*;
 
-use crate::{vector::Vec2, HEIGHT, WIDTH};
+use crate::vector::Vec2;
+
+pub const WIDTH: u32 = crate::WIDTH / 4;
+pub const HEIGHT: u32 = crate::HEIGHT / 4;
 
 // TODO: Use less cells than pixels, and just calculate if a pixel is in a cell
 
@@ -47,6 +50,11 @@ pub struct Cells(pub [[Cell; HEIGHT as usize]; WIDTH as usize]);
 impl Cells {
     pub const fn new() -> Self {
         Self([[Cell::DEAD; HEIGHT as usize]; WIDTH as usize])
+    }
+
+    pub fn at_pixel(&self, pixel: Vec2) -> Cell {
+        let adjusted = pixel / 4;
+        self[adjusted]
     }
 
     // TODO: Analyse the performance of this function
