@@ -32,7 +32,6 @@ impl Timer {
         if let Some(rem) = self.current_delay.checked_sub(since_last) {
             self.current_delay =
                 Duration::from_millis((rem.as_millis() % self.delay.as_millis()) as u64);
-            println!("{:?}", rem);
 
             true
         } else {
