@@ -20,6 +20,7 @@ fn main() {
 
     window.event_loop.run(move |event, target, control_flow| {
         if let Event::RedrawRequested(_) = event {
+            world.draw(pixels.frame_mut());
             if pixels.render().is_err() {
                 *control_flow = ControlFlow::Exit;
                 return;
