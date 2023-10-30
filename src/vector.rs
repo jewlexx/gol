@@ -20,6 +20,32 @@ impl Vec2 {
     pub const fn new(x: Measurement, y: Measurement) -> Self {
         Self { x, y }
     }
+
+    /// Apply, possibly negative, offsets
+    pub fn apply(&self, x: isize, y: isize) -> Option<Self> {
+        let x = (self.x as isize).checked_add(x)? as usize;
+        let y = (self.y as isize).checked_add(y)? as usize;
+
+        Some(Self { x, y })
+    }
+
+    /// This returns a dynamic array
+    /// given that those at the edge of the screen will not have neighbours on that edge
+    pub fn neighbours(&self) -> Vec<Vec2> {
+        {
+            #[rustfmt::skip]
+            let offsets = [
+             (-1,  1), ( 0,  1), ( 1,  1),
+             (-1,  0), ( 0,  0), ( 1,  0),
+             (-1, -1), ( 0, -1), ( 1, -1)
+            ];
+
+            offsets
+        }
+        .into_iter()
+        .filter_map(|(x, y)| self.apply(x, y))
+        .collect()
+    }
 }
 
 impl Div<Vec2> for Vec2 {
