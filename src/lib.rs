@@ -4,8 +4,8 @@ pub mod vector;
 pub mod window;
 pub mod world;
 
-pub const WIDTH: u32 = 320;
-pub const HEIGHT: u32 = 240;
+pub const WIDTH: u32 = 640;
+pub const HEIGHT: u32 = 480;
 
 pub struct Timer {
     last: SystemTime,
