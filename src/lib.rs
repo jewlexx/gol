@@ -34,10 +34,44 @@ impl Timer {
             false
         } else {
             let rem = since_last - self.current_delay;
-            self.current_delay =
-                Duration::from_millis((rem.as_millis() % self.delay.as_millis()) as u64);
+            self.current_delay = Duration::from_millis(
+                ((rem.as_millis() % self.delay.as_millis()) + self.delay.as_millis()) as u64,
+            );
 
             true
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_timer() {
+        const DELAY: Duration = Duration::from_secs(1);
+        let mut timer = Timer::new(DELAY);
+
+        assert!(!timer.tick(), "Should not immediately tick");
+
+        std::thread::sleep(DELAY);
+
+        assert!(
+            timer.tick(),
+            "Should tick after {} milliseconds",
+            DELAY.as_millis()
+        );
+
+        assert!(!timer.tick(), "Should only tick once");
+
+        std::thread::sleep(DELAY);
+
+        assert!(
+            timer.tick(),
+            "Should tick again after after {} milliseconds",
+            DELAY.as_millis()
+        );
+
+        assert!(!timer.tick(), "Should only tick once");
     }
 }

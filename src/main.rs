@@ -16,7 +16,7 @@ fn main() {
     let mut world = World::new();
     world.some_alive();
 
-    let mut tick_timer = Timer::new(Duration::from_secs(1));
+    let mut tick_timer = Timer::new(Duration::from_secs(5));
 
     window.event_loop.run(move |event, target, control_flow| {
         if let Event::RedrawRequested(_) = event {
