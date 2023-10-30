@@ -1,3 +1,40 @@
+use std::time::{Duration, SystemTime};
+
 pub mod vector;
 pub mod window;
 pub mod world;
+
+pub struct Timer {
+    last: SystemTime,
+    current_delay: Duration,
+    delay: Duration,
+}
+
+impl Timer {
+    pub fn new(delay: Duration) -> Self {
+        Self {
+            last: SystemTime::now(),
+            current_delay: delay,
+            delay,
+        }
+    }
+
+    pub fn tick(&mut self) -> bool {
+        let now = SystemTime::now();
+        let last = self.last;
+        self.last = now;
+
+        let since_last = now.duration_since(last).unwrap();
+
+        if self.current_delay.checked_sub(since_last).is_some() {
+            self.current_delay -= since_last;
+            false
+        } else {
+            let rem = since_last - self.current_delay;
+            self.current_delay =
+                Duration::from_millis((rem.as_millis() % self.delay.as_millis()) as u64);
+
+            true
+        }
+    }
+}
