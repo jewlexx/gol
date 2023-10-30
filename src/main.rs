@@ -1,6 +1,9 @@
 use std::time::Duration;
 
-use winit::{event::Event, event_loop::ControlFlow};
+use winit::{
+    event::{Event, WindowEvent},
+    event_loop::ControlFlow,
+};
 
 use gol::*;
 
@@ -16,16 +19,25 @@ fn main() {
     let mut tick_timer = Timer::new(Duration::from_secs(1));
 
     window.event_loop.run(move |event, target, control_flow| {
-        if tick_timer.tick() {
-            world.tick();
-            window.window.request_redraw();
-        }
-
         if let Event::RedrawRequested(_) = event {
-            if let Err(err) = pixels.render() {
+            if pixels.render().is_err() {
                 *control_flow = ControlFlow::Exit;
                 return;
             }
+        }
+
+        if let Event::WindowEvent {
+            event: WindowEvent::CloseRequested,
+            ..
+        } = event
+        {
+            *control_flow = ControlFlow::Exit;
+            return;
+        }
+
+        if tick_timer.tick() {
+            world.tick();
+            window.window.request_redraw();
         }
 
         // Handle input events
