@@ -1,6 +1,6 @@
 // use rand::{thread_rng, Rng};
 
-use crate::{vector::Vec2, window::WIDTH};
+use crate::{vector::Vec2, WIDTH};
 
 pub mod cells;
 

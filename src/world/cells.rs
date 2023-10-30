@@ -3,10 +3,7 @@ use std::ops::{Index, IndexMut};
 // use rand::{thread_rng, Rng};
 use rayon::prelude::*;
 
-use crate::{
-    vector::Vec2,
-    window::{HEIGHT, WIDTH},
-};
+use crate::{vector::Vec2, HEIGHT, WIDTH};
 
 // TODO: Use less cells than pixels, and just calculate if a pixel is in a cell
 
