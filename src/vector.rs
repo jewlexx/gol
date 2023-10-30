@@ -25,10 +25,17 @@ impl Vec2 {
 
     /// Apply, possibly negative, offsets
     pub fn apply(&self, x: isize, y: isize) -> Option<Self> {
-        let x = (self.x as isize).checked_add(x)? as usize;
-        let y = (self.y as isize).checked_add(y)? as usize;
+        let x = (self.x as isize).checked_add(x)?;
+        let y = (self.y as isize).checked_add(y)?;
 
-        Some(Self { x, y })
+        if x < 0 || y < 0 {
+            None
+        } else {
+            Some(Self {
+                x: x as usize,
+                y: y as usize,
+            })
+        }
     }
 
     /// This returns a dynamic array
