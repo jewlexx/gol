@@ -8,6 +8,8 @@ use crate::{
     window::{HEIGHT, WIDTH},
 };
 
+// TODO: Use less cells than pixels, and just calculate if a pixel is in a cell
+
 #[derive(Debug, Copy, Clone, Default, PartialEq, Eq)]
 pub enum CellState {
     Alive,
