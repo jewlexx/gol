@@ -13,8 +13,8 @@ use world::World;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq)]
 enum MouseState {
-    TogglingOn,
-    TogglingOff,
+    TogglingOn(Vec2),
+    TogglingOff(Vec2),
     Released,
 }
 
@@ -85,8 +85,14 @@ fn main() {
                         let state = world.cells()[cell_index].state();
 
                         match mouse_state {
-                            MouseState::TogglingOn if state.alive() => world.toggle(cell_index),
-                            MouseState::TogglingOff if state.dead() => world.toggle(cell_index),
+                            MouseState::TogglingOn(ref mut mouse_pos) if state.alive() => {
+                                world.toggle(cell_index);
+                                *mouse_pos = pos;
+                            }
+                            MouseState::TogglingOff(ref mut mouse_pos) if state.dead() => {
+                                world.toggle(cell_index);
+                                *mouse_pos = pos;
+                            }
                             MouseState::Released => {
                                 let new_state = {
                                     world.toggle(cell_index);
@@ -95,10 +101,10 @@ fn main() {
 
                                 match new_state {
                                     world::cells::CellState::Alive => {
-                                        mouse_state = MouseState::TogglingOn
+                                        mouse_state = MouseState::TogglingOn(pos)
                                     }
                                     world::cells::CellState::Dead => {
-                                        mouse_state = MouseState::TogglingOff
+                                        mouse_state = MouseState::TogglingOff(pos)
                                     }
                                 }
                             }
