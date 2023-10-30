@@ -33,7 +33,27 @@ impl World {
     }
 
     pub fn tick(&mut self) {
+        println!("Ticking");
+        let living = self
+            .cells
+            .0
+            .iter()
+            .enumerate()
+            .flat_map(|(x, row)| {
+                row.iter().enumerate().filter_map(move |(y, cell)| {
+                    if cell.is_alive() {
+                        Some((*cell, Vec2::new(x, y)))
+                    } else {
+                        None
+                    }
+                })
+            })
+            .collect::<Vec<_>>();
+
+        std::hint::black_box(living);
+
         // [0].par_iter()
         // let alive = self.cells.par_iter().filter(|cell| cell)
+        println!("Ticked");
     }
 }

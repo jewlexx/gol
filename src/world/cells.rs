@@ -43,7 +43,7 @@ impl Cell {
 }
 
 #[derive(Debug, Copy, Clone)]
-pub struct Cells([[Cell; HEIGHT as usize]; WIDTH as usize]);
+pub struct Cells(pub [[Cell; HEIGHT as usize]; WIDTH as usize]);
 
 impl Cells {
     pub const fn new() -> Self {
