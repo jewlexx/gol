@@ -27,13 +27,13 @@ fn main() {
     let mut world = World::new();
     world.some_alive();
 
-    let mut tick_timer = Timer::new(Duration::from_secs(5));
+    let mut tick_timer = Timer::new(Duration::from_secs(1));
 
     let mut mouse_state: MouseState = MouseState::Released;
 
     window_wrapper
         .event_loop
-        .run(move |event, target, control_flow| {
+        .run(move |event, _, control_flow| {
             if let Event::RedrawRequested(_) = event {
                 world.draw(pixels.frame_mut());
                 if pixels.render().is_err() {
