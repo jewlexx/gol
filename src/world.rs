@@ -1,13 +1,12 @@
 // use rand::{thread_rng, Rng};
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 
 use crate::{vector::Vec2, WIDTH};
 
 pub mod cells;
 
-use cells::{Cell, Cells};
-use rayon::prelude::IntoParallelRefIterator;
+use cells::Cells;
 
 use self::cells::CellState;
 

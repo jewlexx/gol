@@ -69,6 +69,9 @@ fn main() {
                 window.request_redraw();
             }
 
+            // Handle imgui input
+            gui.handle_event(&window, &event);
+
             // Handle input events
             if input.update(&event) {
                 // Close events
