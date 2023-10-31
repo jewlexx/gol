@@ -5,7 +5,7 @@ use winit::{
     event_loop::ControlFlow,
 };
 
-use gol::{vector::Vec2, *};
+use gol::{gui::Gui, vector::Vec2, *};
 
 use window::Window;
 use winit_input_helper::WinitInputHelper;
@@ -31,12 +31,26 @@ fn main() {
 
     let mut mouse_state: MouseState = MouseState::Released;
 
+    let mut gui = Gui::new(&window, &pixels);
+
     window_wrapper
         .event_loop
         .run(move |event, _, control_flow| {
             if let Event::RedrawRequested(_) = event {
                 world.draw(pixels.frame_mut());
-                if pixels.render().is_err() {
+
+                // Prepare imgui
+                gui.prepare(&window).expect("prepared imgui");
+
+                if pixels
+                    .render_with(|encoder, target, context| {
+                        context.scaling_renderer.render(encoder, render_target);
+                        gui.render(&window, encoder, render_target, context)?;
+
+                        Ok(())
+                    })
+                    .is_err()
+                {
                     *control_flow = ControlFlow::Exit;
                     return;
                 }

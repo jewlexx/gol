@@ -1,6 +1,7 @@
 use std::time::{Duration, SystemTime};
 
 pub mod fonts;
+pub mod gui;
 pub mod vector;
 pub mod window;
 pub mod world;
