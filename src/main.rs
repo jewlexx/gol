@@ -42,15 +42,14 @@ fn main() {
                 // Prepare imgui
                 gui.prepare(&window).expect("prepared imgui");
 
-                if pixels
-                    .render_with(|encoder, target, context| {
-                        context.scaling_renderer.render(encoder, render_target);
-                        gui.render(&window, encoder, render_target, context)?;
+                let render_result = pixels.render_with(|encoder, render_target, context| {
+                    context.scaling_renderer.render(encoder, render_target);
+                    gui.render(&window, encoder, render_target, context)?;
 
-                        Ok(())
-                    })
-                    .is_err()
-                {
+                    Ok(())
+                });
+
+                if render_result.is_err() {
                     *control_flow = ControlFlow::Exit;
                     return;
                 }
@@ -73,7 +72,7 @@ fn main() {
             // Handle input events
             if input.update(&event) {
                 // Close events
-                if input.key_pressed(VirtualKeyCode::Escape) || input.close_requested() {
+                if input.key_pressed(VirtualKeyCode::Escape) {
                     *control_flow = ControlFlow::Exit;
                     return;
                 }
