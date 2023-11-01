@@ -143,14 +143,14 @@ impl Vec2 {
             dead: Vec::with_capacity(9),
         };
 
-        for neighbour in self.neighbours().iter() {
-            let neighbour_cell = cells.get(*neighbour);
+        for neighbour in self.neighbours() {
+            let neighbour_cell = cells.get(neighbour);
 
             if let Some(cell) = neighbour_cell {
                 if cell.is_alive() {
                     counts.alive += 1;
                 } else {
-                    counts.dead.push(*neighbour);
+                    counts.dead.push(neighbour);
                 }
             }
         }
