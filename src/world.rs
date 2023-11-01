@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use crate::{
     colour::Colour,
     rendering::{Render, RenderPixel},
-    vector::Vec2,
+    vector::{Vec2, Neighbours},
     WIDTH,
 };
 

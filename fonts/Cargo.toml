@@ -10,3 +10,5 @@ ab_glyph = "0.2.23"
 bdf = "0.6.0"
 postcard = { version = "1.0.8", features = ["use-std"] }
 serde = { version = "1.0.190", features = ["derive"] }
+
+vector = { version = "0.1", path = "../vector" }

@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 
 [workspace]
-members = ["fonts"]
+members = ["fonts", "vector"]
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
@@ -17,11 +17,13 @@ rand = "0.8"
 rayon = "1.8"
 winit = "0.27"
 winit_input_helper = "0.13"
-fonts = { version = "0.1", path = "fonts" }
 imgui = "0.11"
 imgui-wgpu = "0.23"
 imgui-winit-support = "0.11"
 quork = "0.6.2"
+
+vector = { version = "0.1", path = "vector" }
+fonts = { version = "0.1", path = "fonts" }
 
 [dev-dependencies]
 criterion = "0.5.1"
