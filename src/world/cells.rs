@@ -1,4 +1,4 @@
-use std::ops::{Index, IndexMut};
+// use std::ops::{Index, IndexMut};
 
 // use rand::{thread_rng, Rng};
 use rayon::prelude::*;
@@ -51,11 +51,14 @@ impl Cell {
         matches!(self.state, CellState::Alive)
     }
 
-    pub fn toggle(&mut self) {
+    /// Returns the new cell state
+    pub fn toggle(&mut self) -> CellState {
         if self.is_alive() {
             self.set_state(CellState::Dead);
+            CellState::Dead
         } else {
             self.set_state(CellState::Alive);
+            CellState::Alive
         }
     }
 
@@ -85,7 +88,7 @@ impl Cells {
 
     pub fn at_pixel(&self, pixel: Vec2) -> Cell {
         let adjusted = pixel / 4;
-        self[adjusted]
+        *unsafe { self.get_unchecked(adjusted) }
     }
 
     pub fn list_living(&self) -> Vec<(Cell, Vec2)> {
@@ -127,20 +130,36 @@ impl Cells {
 
         EnumeratedCells(sized_cells)
     }
-}
 
-impl Index<Vec2> for Cells {
-    type Output = Cell;
+    pub fn get(&self, index: Vec2) -> Option<&Cell> {
+        self.0.get(index.x).and_then(|row| row.get(index.y))
+    }
 
-    fn index(&self, index: Vec2) -> &Self::Output {
-        &self.0[index.x][index.y]
+    pub unsafe fn get_unchecked(&self, index: Vec2) -> &Cell {
+        self.0.get_unchecked(index.x).get_unchecked(index.y)
+    }
+
+    pub fn get_mut(&mut self, index: Vec2) -> Option<&mut Cell> {
+        self.0.get_mut(index.x).and_then(|row| row.get_mut(index.y))
+    }
+
+    pub unsafe fn get_unchecked_mut(&mut self, index: Vec2) -> &mut Cell {
+        self.0.get_unchecked_mut(index.x).get_unchecked_mut(index.y)
     }
 }
 
-impl IndexMut<Vec2> for Cells {
-    fn index_mut(&mut self, index: Vec2) -> &mut Self::Output {
-        &mut self.0[index.x][index.y]
-    }
-}
+// impl Index<Vec2> for Cells {
+//     type Output = Cell;
+
+//     fn index(&self, index: Vec2) -> &Self::Output {
+//         &self.0[index.x][index.y]
+//     }
+// }
+
+// impl IndexMut<Vec2> for Cells {
+//     fn index_mut(&mut self, index: Vec2) -> &mut Self::Output {
+//         &mut self.0[index.x][index.y]
+//     }
+// }
 
 pub struct EnumeratedCells([(Cell, Vec2); WIDTH as usize * HEIGHT as usize]);

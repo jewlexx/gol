@@ -26,8 +26,8 @@ impl World {
         }
     }
 
-    pub fn toggle(&mut self, cell: Vec2) {
-        self.cells[cell].toggle()
+    pub fn toggle(&mut self, cell: Vec2) -> CellState {
+        unsafe { self.cells.get_unchecked_mut(cell) }.toggle()
     }
 
     pub fn cells(&self) -> &Cells {
@@ -42,7 +42,7 @@ impl World {
     pub fn some_alive(&mut self) {
         for x in 0..5 {
             for y in 0..5 {
-                self.toggle(Vec2::new(x, y))
+                self.toggle(Vec2::new(x, y));
             }
         }
     }
@@ -81,7 +81,8 @@ impl World {
         }));
 
         for (position, new_state) in updates.into_iter() {
-            self.cells[position].set_state(new_state);
+            // SAFETY: This is theoretically already checked above
+            unsafe { self.cells.get_unchecked_mut(position) }.set_state(new_state);
         }
     }
 }

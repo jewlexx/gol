@@ -114,7 +114,11 @@ fn main() {
 
                         world.toggle(cell_index);
 
-                        let state = world.cells()[cell_index].state();
+                        let state = world
+                            .cells()
+                            .get(cell_index)
+                            .expect("cell at mouse pointer")
+                            .state();
 
                         match mouse_state {
                             MouseState::TogglingOn(ref mut mouse_pos) if state.alive() => {
@@ -125,21 +129,14 @@ fn main() {
                                 world.toggle(cell_index);
                                 *mouse_pos = pos;
                             }
-                            MouseState::Released => {
-                                let new_state = {
-                                    world.toggle(cell_index);
-                                    world.cells()[cell_index].state()
-                                };
-
-                                match new_state {
-                                    world::cells::CellState::Alive => {
-                                        mouse_state = MouseState::TogglingOn(pos)
-                                    }
-                                    world::cells::CellState::Dead => {
-                                        mouse_state = MouseState::TogglingOff(pos)
-                                    }
+                            MouseState::Released => match world.toggle(cell_index) {
+                                world::cells::CellState::Alive => {
+                                    mouse_state = MouseState::TogglingOn(pos)
                                 }
-                            }
+                                world::cells::CellState::Dead => {
+                                    mouse_state = MouseState::TogglingOff(pos)
+                                }
+                            },
                             _ => {}
                         }
                     };

@@ -144,12 +144,14 @@ impl Vec2 {
         };
 
         for neighbour in self.neighbours().iter() {
-            let neighbour_cell = cells[*neighbour];
+            let neighbour_cell = cells.get(*neighbour);
 
-            if neighbour_cell.is_alive() {
-                counts.alive += 1;
-            } else {
-                counts.dead.push(*neighbour);
+            if let Some(cell) = neighbour_cell {
+                if cell.is_alive() {
+                    counts.alive += 1;
+                } else {
+                    counts.dead.push(*neighbour);
+                }
             }
         }
 
