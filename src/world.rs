@@ -2,7 +2,11 @@
 
 use std::collections::HashSet;
 
-use crate::{rendering::RenderPixel, vector::Vec2, WIDTH};
+use crate::{
+    rendering::{Render, RenderPixel},
+    vector::Vec2,
+    WIDTH,
+};
 
 pub mod cells;
 
@@ -80,8 +84,10 @@ impl World {
             self.cells[position].set_state(new_state);
         }
     }
+}
 
-    pub fn draw(&self, frame: &mut [u8]) {
+impl Render for World {
+    fn draw(&self, frame: &mut [u8]) {
         for (i, pixel) in frame.chunks_exact_mut(4).enumerate() {
             let x = i % WIDTH as usize;
             let y = i / WIDTH as usize;

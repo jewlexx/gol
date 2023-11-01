@@ -6,7 +6,7 @@ use winit::{
     event_loop::ControlFlow,
 };
 
-use gol::{gui::Gui, vector::Vec2, *};
+use gol::{gui::Gui, rendering::Render, vector::Vec2, *};
 
 use window::Window;
 use winit_input_helper::WinitInputHelper;
