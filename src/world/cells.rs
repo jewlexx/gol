@@ -92,6 +92,13 @@ impl Cells {
         *unsafe { self.get_unchecked(adjusted) }
     }
 
+    pub fn is_edge(&self, pixel: Vec2) -> bool {
+        let floor = (pixel / CELL_FACTOR as usize) * CELL_FACTOR as usize;
+        let ceiling = floor + CELL_FACTOR as usize;
+
+        pixel.overlap(ceiling) || pixel.overlap(floor)
+    }
+
     pub fn list_living(&self) -> Vec<(Cell, Vec2)> {
         self.0
             .iter()
@@ -176,3 +183,25 @@ impl Cells {
 // }
 
 pub struct EnumeratedCells([(Cell, Vec2); WIDTH as usize * HEIGHT as usize]);
+
+#[cfg(test)]
+mod tests {
+
+    use super::*;
+
+    #[test]
+    fn test_on_edge() {
+        let null_cells = Cells(unsafe { std::mem::zeroed() });
+        let pixel = Vec2::new(CELL_FACTOR as usize, CELL_FACTOR as usize);
+
+        assert!(null_cells.is_edge(pixel));
+
+        let pixel = Vec2::new(0, 0);
+
+        assert!(null_cells.is_edge(pixel));
+
+        let pixel = Vec2::new(CELL_FACTOR as usize / 2, CELL_FACTOR as usize / 2);
+
+        assert!(!null_cells.is_edge(pixel));
+    }
+}

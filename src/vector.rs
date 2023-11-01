@@ -104,6 +104,10 @@ impl Vec2 {
         Self { x, y }
     }
 
+    pub const fn overlap(&self, rhs: Self) -> bool {
+        self.x == rhs.x || self.y == rhs.y
+    }
+
     /// Apply, possibly negative, offsets
     pub fn apply(&self, x: isize, y: isize) -> Option<Self> {
         let x = (self.x as isize).checked_add(x)?;

@@ -3,6 +3,7 @@
 use std::collections::HashSet;
 
 use crate::{
+    colour::Colour,
     rendering::{Render, RenderPixel},
     vector::Vec2,
     WIDTH,
@@ -94,7 +95,11 @@ impl Render for World {
             let y = i / WIDTH as usize;
             let pixel_index = Vec2::new(x, y);
 
-            self.cells.at_pixel(pixel_index).render(pixel);
+            if self.cells.is_edge(pixel_index) {
+                Colour::BORDER.render(pixel)
+            } else {
+                self.cells.at_pixel(pixel_index).render(pixel);
+            }
         }
     }
 }
