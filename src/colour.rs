@@ -13,7 +13,7 @@ impl Colour {
 
     pub const BLACK: Colour = Colour::from_hex(0x000000);
 
-    pub const BORDER: Colour = Colour::from_hex(0x606060);
+    pub const BORDER: Colour = Self::BLACK;
 
     #[inline]
     pub const fn from_rgb(r: u8, g: u8, b: u8) -> Self {
