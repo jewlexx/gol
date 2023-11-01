@@ -33,6 +33,8 @@ fn main() {
     let mut gui = Gui::new(&window, &pixels);
     let mut gui_shown = false;
 
+    let mut config = Config::default();
+
     window_wrapper
         .event_loop
         .run(move |event, _, control_flow| {
@@ -45,7 +47,7 @@ fn main() {
                 let render_result = pixels.render_with(|encoder, render_target, context| {
                     context.scaling_renderer.render(encoder, render_target);
                     if gui_shown {
-                        gui.render(&window, encoder, render_target, context)?;
+                        gui.render(&window, encoder, render_target, context, &mut config)?;
                     }
 
                     Ok(())
@@ -72,7 +74,14 @@ fn main() {
             }
 
             // Handle imgui input
-            gui.handle_event(&window, &event);
+            if gui_shown {
+                gui.handle_event(&window, &event);
+
+                if config.should_update {
+                    tick_timer.set_interval(config.tick_interval);
+                    config.should_update = false;
+                }
+            }
 
             // Handle input events
             if input.update(&event) {

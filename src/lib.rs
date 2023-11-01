@@ -11,6 +11,21 @@ pub mod world;
 pub const WIDTH: u32 = 640;
 pub const HEIGHT: u32 = 480;
 
+#[derive(Debug, Copy, Clone, PartialEq)]
+pub struct Config {
+    pub tick_interval: f32,
+    pub should_update: bool,
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Self {
+            tick_interval: 1.0,
+            should_update: false,
+        }
+    }
+}
+
 pub struct Timer {
     last: SystemTime,
     current_delay: Duration,
@@ -23,6 +38,15 @@ impl Timer {
             last: SystemTime::now(),
             current_delay: delay,
             delay,
+        }
+    }
+
+    pub fn set_interval(&mut self, delay: f32) {
+        let millis_delay = self.delay.as_millis() as f32 / 1000.0;
+
+        if millis_delay != delay {
+            let delay = Duration::from_millis((delay * 1000.0) as u64);
+            self.delay = delay;
         }
     }
 

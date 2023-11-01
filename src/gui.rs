@@ -1,6 +1,8 @@
 use pixels::{wgpu, PixelsContext};
 use std::time::Instant;
 
+use crate::Config;
+
 pub struct Gui {
     imgui: imgui::Context,
     platform: imgui_winit_support::WinitPlatform,
@@ -79,6 +81,7 @@ impl Gui {
         encoder: &mut wgpu::CommandEncoder,
         render_target: &wgpu::TextureView,
         context: &PixelsContext,
+        app_config: &mut Config,
     ) -> imgui_wgpu::RendererResult<()> {
         // Start a new Dear ImGui frame and update the cursor
         let ui = self.imgui.new_frame();
@@ -101,8 +104,19 @@ impl Gui {
         // }
 
         // if self.about_open {
-        ui.show_about_window(&mut self.about_open);
+        // ui.show_about_window(&mut self.about_open);
         // }
+
+        ui.window("Settings")
+            .size([300.0, 100.0], imgui::Condition::Always)
+            .build(|| {
+                ui.input_float("Tick Timer", &mut app_config.tick_interval)
+                    .build();
+
+                if ui.button("Save") {
+                    app_config.should_update = true;
+                }
+            });
 
         // Render Dear ImGui with WGPU
         let mut rpass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
