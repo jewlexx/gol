@@ -3,7 +3,7 @@ use std::ops::{Index, IndexMut};
 // use rand::{thread_rng, Rng};
 use rayon::prelude::*;
 
-use crate::vector::Vec2;
+use crate::{colour::Colour, rendering::RenderPixel, vector::Vec2};
 
 pub const WIDTH: u32 = crate::WIDTH / 4;
 pub const HEIGHT: u32 = crate::HEIGHT / 4;
@@ -30,6 +30,12 @@ impl CellState {
 #[derive(Debug, Copy, Clone, Default)]
 pub struct Cell {
     state: CellState,
+}
+
+impl RenderPixel for Cell {
+    fn render(&self, pixel: &mut [u8]) {
+        self.colour().render(pixel)
+    }
 }
 
 impl Cell {
@@ -59,6 +65,13 @@ impl Cell {
 
     pub fn set_state(&mut self, state: CellState) {
         self.state = state;
+    }
+
+    pub const fn colour(&self) -> Colour {
+        match self.state {
+            CellState::Alive => Colour::WHITE,
+            CellState::Dead => Colour::BLACK,
+        }
     }
 }
 
@@ -131,19 +144,3 @@ impl IndexMut<Vec2> for Cells {
 }
 
 pub struct EnumeratedCells([(Cell, Vec2); WIDTH as usize * HEIGHT as usize]);
-
-pub struct CellParIter {
-    index: Vec2,
-    cells: Cells,
-}
-
-impl ParallelIterator for CellParIter {
-    type Item = Cell;
-
-    fn drive_unindexed<C>(self, consumer: C) -> C::Result
-    where
-        C: rayon::iter::plumbing::UnindexedConsumer<Self::Item>,
-    {
-        todo!()
-    }
-}
