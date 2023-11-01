@@ -9,6 +9,7 @@ pub struct Gui {
     renderer: imgui_wgpu::Renderer,
     last_frame: Instant,
     last_cursor: Option<imgui::MouseCursor>,
+    debug_open: bool,
     about_open: bool,
 }
 
@@ -58,6 +59,7 @@ impl Gui {
             renderer,
             last_frame: Instant::now(),
             last_cursor: None,
+            debug_open: false,
             about_open: true,
         }
     }
@@ -103,12 +105,16 @@ impl Gui {
         //     self.about_open = true;
         // }
 
-        // if self.about_open {
-        // ui.show_about_window(&mut self.about_open);
-        // }
+        if self.about_open {
+            ui.show_about_window(&mut self.about_open);
+        }
+
+        if self.debug_open {
+            ui.show_metrics_window(&mut self.debug_open);
+        }
 
         ui.window("Settings")
-            .size([300.0, 100.0], imgui::Condition::Always)
+            .size([300.0, 100.0], imgui::Condition::FirstUseEver)
             .build(|| {
                 ui.input_float("Tick Timer", &mut app_config.tick_interval)
                     .build();
@@ -116,6 +122,15 @@ impl Gui {
                 if ui.button("Save") {
                     app_config.should_update = true;
                 }
+
+                ui.separator();
+
+                if ui.button("Show About") {
+                    self.about_open = true;
+                };
+                if ui.button("Show Debug") {
+                    self.debug_open = true;
+                };
             });
 
         // Render Dear ImGui with WGPU
