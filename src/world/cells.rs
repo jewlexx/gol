@@ -136,6 +136,12 @@ impl Cells {
         self.0.get(index.x).and_then(|row| row.get(index.y))
     }
 
+    /// # Safety
+    ///
+    /// Calling this method with an out-of-bounds index is *[undefined behavior]*
+    /// even if the resulting reference is not used.
+    ///
+    /// [undefined behavior]: https://doc.rust-lang.org/reference/behavior-considered-undefined.html
     pub unsafe fn get_unchecked(&self, index: Vec2) -> &Cell {
         self.0.get_unchecked(index.x).get_unchecked(index.y)
     }
@@ -144,6 +150,12 @@ impl Cells {
         self.0.get_mut(index.x).and_then(|row| row.get_mut(index.y))
     }
 
+    /// # Safety
+    ///
+    /// Calling this method with an out-of-bounds index is *[undefined behavior]*
+    /// even if the resulting reference is not used.
+    ///
+    /// [undefined behavior]: https://doc.rust-lang.org/reference/behavior-considered-undefined.html
     pub unsafe fn get_unchecked_mut(&mut self, index: Vec2) -> &mut Cell {
         self.0.get_unchecked_mut(index.x).get_unchecked_mut(index.y)
     }
