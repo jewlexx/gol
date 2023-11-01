@@ -29,7 +29,7 @@ impl Default for Config {
 pub struct Timer {
     last: SystemTime,
     current_delay: Duration,
-    delay: Duration,
+    delay: Option<Duration>,
 }
 
 impl Timer {
@@ -37,36 +37,47 @@ impl Timer {
         Self {
             last: SystemTime::now(),
             current_delay: delay,
-            delay,
+            delay: Some(delay),
         }
     }
 
     pub fn set_interval(&mut self, delay: f32) {
-        let millis_delay = self.delay.as_millis() as f32 / 1000.0;
+        if delay == 0.0 {
+            self.delay = None;
+        }
+
+        let millis_delay = self
+            .delay
+            .map(|delay| delay.as_millis() as f32 / 1000.0)
+            .unwrap_or_default();
 
         if millis_delay != delay {
             let delay = Duration::from_millis((delay * 1000.0) as u64);
-            self.delay = delay;
+            self.delay = Some(delay);
         }
     }
 
     pub fn tick(&mut self) -> bool {
-        let now = SystemTime::now();
-        let last = self.last;
-        self.last = now;
+        if let Some(delay) = self.delay {
+            let now = SystemTime::now();
+            let last = self.last;
+            self.last = now;
 
-        let since_last = now.duration_since(last).unwrap();
+            let since_last = now.duration_since(last).unwrap();
 
-        if self.current_delay.checked_sub(since_last).is_some() {
-            self.current_delay -= since_last;
-            false
+            if self.current_delay.checked_sub(since_last).is_some() {
+                self.current_delay -= since_last;
+                false
+            } else {
+                let rem = since_last - self.current_delay;
+                self.current_delay = Duration::from_millis(
+                    ((rem.as_millis() % delay.as_millis()) + delay.as_millis()) as u64,
+                );
+
+                true
+            }
         } else {
-            let rem = since_last - self.current_delay;
-            self.current_delay = Duration::from_millis(
-                ((rem.as_millis() % self.delay.as_millis()) + self.delay.as_millis()) as u64,
-            );
-
-            true
+            false
         }
     }
 }
