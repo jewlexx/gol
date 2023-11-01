@@ -90,19 +90,19 @@ impl Gui {
         }
 
         // Draw windows and GUI elements here
-        let mut about_open = false;
-        ui.main_menu_bar(|| {
-            ui.menu("Help", || {
-                about_open = ui.menu_item("About...");
-            });
-        });
-        if about_open {
-            self.about_open = true;
-        }
+        // let mut about_open = false;
+        // ui.main_menu_bar(|| {
+        //     ui.menu("Help", || {
+        //         about_open = ui.menu_item("About...");
+        //     });
+        // });
+        // if about_open {
+        //     self.about_open = true;
+        // }
 
-        if self.about_open {
-            ui.show_about_window(&mut self.about_open);
-        }
+        // if self.about_open {
+        ui.show_about_window(&mut self.about_open);
+        // }
 
         // Render Dear ImGui with WGPU
         let mut rpass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {

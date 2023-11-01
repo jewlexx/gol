@@ -1,5 +1,6 @@
 use std::time::Duration;
 
+use quork::prelude::*;
 use winit::{
     event::{Event, VirtualKeyCode, WindowEvent},
     event_loop::ControlFlow,
@@ -28,10 +29,9 @@ fn main() {
     world.some_alive();
 
     let mut tick_timer = Timer::new(Duration::from_secs(1));
-
     let mut mouse_state: MouseState = MouseState::Released;
-
     let mut gui = Gui::new(&window, &pixels);
+    let mut gui_shown = false;
 
     window_wrapper
         .event_loop
@@ -44,7 +44,9 @@ fn main() {
 
                 let render_result = pixels.render_with(|encoder, render_target, context| {
                     context.scaling_renderer.render(encoder, render_target);
-                    gui.render(&window, encoder, render_target, context)?;
+                    if gui_shown {
+                        gui.render(&window, encoder, render_target, context)?;
+                    }
 
                     Ok(())
                 });
@@ -80,6 +82,10 @@ fn main() {
                     return;
                 }
 
+                if input.key_released(VirtualKeyCode::Grave) {
+                    gui_shown.flip();
+                }
+
                 // TODO: Figure out window resizing?
                 // TODO: Could ensure that the top-left offset always remains the same, and adjust/crop from there
                 // Resize the window
@@ -90,7 +96,8 @@ fn main() {
                 //     }
                 // }
 
-                if input.mouse_held(0) {
+                // Ignore mouse input if gui is shown
+                if input.mouse_held(0) && !gui_shown {
                     // TODO: When mouse moves quickly, calculate all the points in between and fill those in
                     if let Some((x, y)) = input.mouse() {
                         let pos = Vec2::new(x as usize, y as usize);
