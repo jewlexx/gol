@@ -38,6 +38,8 @@ fn main() {
     window_wrapper
         .event_loop
         .run(move |event, _, control_flow| {
+            // TODO: Improve cursor toggling cells so as to not redraw the whole world every frame
+
             if let Event::RedrawRequested(_) = event {
                 world.draw(pixels.frame_mut());
 
