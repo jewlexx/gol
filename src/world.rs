@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use crate::{vector::Vec2, WIDTH};
+use crate::{rendering::RenderPixel, vector::Vec2, WIDTH};
 
 pub mod cells;
 
@@ -86,15 +86,8 @@ impl World {
             let x = i % WIDTH as usize;
             let y = i / WIDTH as usize;
             let pixel_index = Vec2::new(x, y);
-            let cell = self.cells.at_pixel(pixel_index);
 
-            let rgba = if cell.is_alive() {
-                [0xff, 0xff, 0xff, 0xff]
-            } else {
-                [0x00, 0x00, 0x00, 0xff]
-            };
-
-            pixel.copy_from_slice(&rgba);
+            self.cells.at_pixel(pixel_index).render(pixel);
         }
     }
 }
