@@ -5,8 +5,9 @@ use rayon::prelude::*;
 
 use crate::{colour::Colour, rendering::RenderPixel, vector::Vec2};
 
-pub const WIDTH: u32 = crate::WIDTH / 4;
-pub const HEIGHT: u32 = crate::HEIGHT / 4;
+pub const CELL_FACTOR: u32 = 8;
+pub const WIDTH: u32 = crate::WIDTH / CELL_FACTOR;
+pub const HEIGHT: u32 = crate::HEIGHT / CELL_FACTOR;
 
 // TODO: Use less cells than pixels, and just calculate if a pixel is in a cell
 
@@ -87,7 +88,7 @@ impl Cells {
     }
 
     pub fn at_pixel(&self, pixel: Vec2) -> Cell {
-        let adjusted = pixel / 4;
+        let adjusted = pixel / CELL_FACTOR as usize;
         *unsafe { self.get_unchecked(adjusted) }
     }
 

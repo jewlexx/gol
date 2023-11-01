@@ -6,7 +6,7 @@ use winit::{
     event_loop::ControlFlow,
 };
 
-use gol::{gui::Gui, rendering::Render, vector::Vec2, *};
+use gol::{gui::Gui, rendering::Render, vector::Vec2, world::cells::CELL_FACTOR, *};
 
 use window::Window;
 use winit_input_helper::WinitInputHelper;
@@ -110,34 +110,31 @@ fn main() {
                     // TODO: When mouse moves quickly, calculate all the points in between and fill those in
                     if let Some((x, y)) = input.mouse() {
                         let pos = Vec2::new(x as usize, y as usize);
-                        let cell_index = pos / 4;
+                        let cell_index = pos / CELL_FACTOR as usize;
 
                         world.toggle(cell_index);
 
-                        let state = world
-                            .cells()
-                            .get(cell_index)
-                            .expect("cell at mouse pointer")
-                            .state();
-
-                        match mouse_state {
-                            MouseState::TogglingOn(ref mut mouse_pos) if state.alive() => {
-                                world.toggle(cell_index);
-                                *mouse_pos = pos;
-                            }
-                            MouseState::TogglingOff(ref mut mouse_pos) if state.dead() => {
-                                world.toggle(cell_index);
-                                *mouse_pos = pos;
-                            }
-                            MouseState::Released => match world.toggle(cell_index) {
-                                world::cells::CellState::Alive => {
-                                    mouse_state = MouseState::TogglingOn(pos)
+                        if let Some(state) = world.cells().get(cell_index).map(|cell| cell.state())
+                        {
+                            match mouse_state {
+                                MouseState::TogglingOn(ref mut mouse_pos) if state.alive() => {
+                                    world.toggle(cell_index);
+                                    *mouse_pos = pos;
                                 }
-                                world::cells::CellState::Dead => {
-                                    mouse_state = MouseState::TogglingOff(pos)
+                                MouseState::TogglingOff(ref mut mouse_pos) if state.dead() => {
+                                    world.toggle(cell_index);
+                                    *mouse_pos = pos;
                                 }
-                            },
-                            _ => {}
+                                MouseState::Released => match world.toggle(cell_index) {
+                                    world::cells::CellState::Alive => {
+                                        mouse_state = MouseState::TogglingOn(pos)
+                                    }
+                                    world::cells::CellState::Dead => {
+                                        mouse_state = MouseState::TogglingOff(pos)
+                                    }
+                                },
+                                _ => {}
+                            }
                         }
                     };
                 } else if mouse_state != MouseState::Released {
