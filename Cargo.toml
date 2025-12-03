@@ -28,3 +28,7 @@ criterion = "0.5.1"
 [[bench]]
 harness = false
 name = "drawing"
+
+[package.metadata.bundle]
+identifier = "dev.cordor.gol"
+name = "Conway's Game of Life"
