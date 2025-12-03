@@ -27,8 +27,8 @@ impl World {
         }
     }
 
-    pub fn toggle(&mut self, cell: Vec2) -> CellState {
-        unsafe { self.cells.get_unchecked_mut(cell) }.toggle()
+    pub fn toggle(&mut self, cell: Vec2) -> Option<CellState> {
+        self.cells.get_mut(cell).map(|cell| cell.toggle())
     }
 
     pub fn cells(&self) -> &Cells {

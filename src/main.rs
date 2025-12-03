@@ -129,7 +129,7 @@ fn main() {
                     // TODO: When mouse moves quickly, calculate all the points in between and fill those in
                     if let Some((x, y)) = input.mouse() {
                         let pos = Vec2::new(x as usize, y as usize);
-                        let cell_index = pos / CELL_FACTOR as usize;
+                        let cell_index = pos / (CELL_FACTOR * 2) as usize;
 
                         world.toggle(cell_index);
 
@@ -145,12 +145,13 @@ fn main() {
                                     *mouse_pos = pos;
                                 }
                                 MouseState::Released => match world.toggle(cell_index) {
-                                    world::cells::CellState::Alive => {
+                                    Some(world::cells::CellState::Alive) => {
                                         mouse_state = MouseState::TogglingOn(pos)
                                     }
-                                    world::cells::CellState::Dead => {
+                                    Some(world::cells::CellState::Dead) => {
                                         mouse_state = MouseState::TogglingOff(pos)
                                     }
+                                    _ => {}
                                 },
                                 _ => {}
                             }
