@@ -1,7 +1,6 @@
 // use std::ops::{Index, IndexMut};
 
 // use rand::{thread_rng, Rng};
-use rayon::prelude::*;
 
 use crate::{colour::Colour, rendering::RenderPixel, vector::Vec2};
 
@@ -121,11 +120,11 @@ impl Cells {
 
         let cells = self
             .0
-            .par_iter()
+            .iter()
             .enumerate()
             .flat_map(|(x, cells)| {
                 cells
-                    .par_iter()
+                    .iter()
                     .enumerate()
                     .map(move |(y, cell)| (*cell, Vec2::new(x, y)))
             })

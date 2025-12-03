@@ -788,7 +788,6 @@ dependencies = [
  "pixels",
  "quork",
  "rand",
- "rayon",
  "winit",
  "winit_input_helper",
 ]
