@@ -9,7 +9,7 @@ pub mod window;
 pub mod world;
 
 pub const WIDTH: u32 = 1280;
-pub const HEIGHT: u32 = 960;
+pub const HEIGHT: u32 = 720;
 
 #[derive(Debug, Copy, Clone, PartialEq)]
 pub struct Config {
