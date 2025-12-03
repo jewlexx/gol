@@ -1,4 +1,5 @@
 use pixels::{wgpu, PixelsContext};
+use quork::prelude::Flip;
 use std::time::Instant;
 
 use crate::Config;
@@ -60,7 +61,7 @@ impl Gui {
             last_frame: Instant::now(),
             last_cursor: None,
             debug_open: false,
-            about_open: true,
+            about_open: false,
         }
     }
 
@@ -121,6 +122,14 @@ impl Gui {
 
                 if ui.button("Save") {
                     app_config.should_update = true;
+                }
+
+                if ui.button(if app_config.game_paused {
+                    "Resume"
+                } else {
+                    "Pause"
+                }) {
+                    app_config.game_paused.flip();
                 }
 
                 ui.separator();

@@ -88,7 +88,10 @@ fn main() {
             }
 
             if tick_timer.tick() {
-                world.tick();
+                if !config.game_paused {
+                    world.tick();
+                }
+
                 window.request_redraw();
             }
 
@@ -112,6 +115,10 @@ fn main() {
 
                 if input.key_released(VirtualKeyCode::Grave) {
                     gui_shown.flip();
+                }
+
+                if input.key_released(VirtualKeyCode::Space) {
+                    config.game_paused.flip();
                 }
 
                 // TODO: Figure out window resizing?

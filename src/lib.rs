@@ -14,6 +14,7 @@ pub const HEIGHT: u32 = 720;
 #[derive(Debug, Copy, Clone, PartialEq)]
 pub struct Config {
     pub tick_interval: f32,
+    pub game_paused: bool,
     pub should_update: bool,
 }
 
@@ -21,6 +22,7 @@ impl Default for Config {
     fn default() -> Self {
         Self {
             tick_interval: 1.0,
+            game_paused: false,
             should_update: false,
         }
     }
